@@ -9,11 +9,16 @@ flutter pub get
 flutter run
 ```
 
-To run the unit test suite:
+To run the unit and widget test suite:
 
 ```bash
 flutter test
 ```
+
+## Walkthrough Video
+
+> Paste your walkthrough video link here before submitting:
+> - **Demo Video:** _[Add Loom / Google Drive / YouTube link here]_
 
 > **Note on platform runners:** If you cloned or extracted a source-only archive without `android/` / `ios/` / `web/` folders, run `flutter create . --platforms=android,ios,web` once (this generates platform runners matching your local Flutter stable SDK without overwriting `lib/`, `test/`, or `pubspec.yaml`), then run `flutter pub get && flutter run`.
 
