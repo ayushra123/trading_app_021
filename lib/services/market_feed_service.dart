@@ -47,7 +47,6 @@ class MarketFeedService {
 
   Timer? _timer;
   int _ticksPerSecondPerStock;
-  int _nextSymbolIndex = 0;
   int _totalTicksEmitted = 0;
   bool _disposed = false;
 
@@ -116,10 +115,7 @@ class MarketFeedService {
     if (_disposed) return;
     final symbols = StocksCatalog.symbols;
     for (var i = 0; i < count; i++) {
-      // Mix round-robin with slight jitter so every stock updates reliably
-      // at the target average rate without starving any symbol.
-      final symbol = symbols[_nextSymbolIndex % symbols.length];
-      _nextSymbolIndex++;
+      final symbol = symbols[_random.nextInt(symbols.length)];
       _emitTickFor(symbol);
     }
     batchRevision.value = batchRevision.value + 1;
@@ -130,7 +126,7 @@ class MarketFeedService {
     final current = notifier.value;
 
     // Realistic NSE tick movement in 5-paise increments (~±0.05% to ±0.45%).
-    final maxDeltaBps = 45; // 0.45%
+    const maxDeltaBps = 45; // 0.45%
     final deltaBps = _random.nextInt(maxDeltaBps * 2 + 1) - maxDeltaBps;
     var rawDeltaPaise = (current.ltp.paise * deltaBps) ~/ 10000;
     // Snap to 5-paise tick size; ensure non-zero move most of the time.
