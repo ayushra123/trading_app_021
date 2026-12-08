@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../app/app_scope.dart';
-import '../../../app/theme.dart';
-import '../../../core/constants/stocks_catalog.dart';
-import '../../../core/utils/formatters.dart';
+import '../../app/app_scope.dart';
+import '../../app/theme.dart';
+import '../../core/constants/stocks_catalog.dart';
+import '../../core/utils/formatters.dart';
 import '../order_ticket/buy_sell_sheet.dart';
 import 'widgets/live_price_tile.dart';
 import 'widgets/tick_rate_bar.dart';
