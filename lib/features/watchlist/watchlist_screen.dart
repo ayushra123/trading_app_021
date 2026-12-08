@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../app/app_scope.dart';
 import '../../app/theme.dart';
 import '../../core/models/watchlist.dart';
+import '../../state/watchlist_controller.dart';
 import '../market/widgets/live_price_tile.dart';
 import '../order_ticket/buy_sell_sheet.dart';
 import 'widgets/stock_picker_sheet.dart';
@@ -20,70 +21,13 @@ class WatchlistScreen extends StatelessWidget {
     Watchlist? editing,
   }) async {
     final controller = AppScope.of(context).watchlistController;
-    final textController = TextEditingController(text: editing?.name ?? '');
-    String? errorText;
-
     await showDialog<void>(
       context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return AlertDialog(
-              backgroundColor: AppColors.surface,
-              title: Text(
-                editing == null ? 'New Watchlist' : 'Rename Watchlist',
-              ),
-              content: TextField(
-                controller: textController,
-                autofocus: true,
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(
-                  labelText: 'Watchlist Name',
-                  hintText: 'e.g. Tech Leaders',
-                  errorText: errorText,
-                ),
-                onSubmitted: (_) {
-                  final err = editing == null
-                      ? controller.createWatchlist(textController.text)
-                      : controller.renameWatchlist(
-                          editing.id,
-                          textController.text,
-                        );
-                  if (err != null) {
-                    setState(() => errorText = err);
-                  } else {
-                    Navigator.of(dialogContext).pop();
-                  }
-                },
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    final err = editing == null
-                        ? controller.createWatchlist(textController.text)
-                        : controller.renameWatchlist(
-                            editing.id,
-                            textController.text,
-                          );
-                    if (err != null) {
-                      setState(() => errorText = err);
-                    } else {
-                      Navigator.of(dialogContext).pop();
-                    }
-                  },
-                  child: Text(editing == null ? 'Create' : 'Save'),
-                ),
-              ],
-            );
-          },
-        );
-      },
+      builder: (_) => _WatchlistNameDialog(
+        controller: controller,
+        editing: editing,
+      ),
     );
-    textController.dispose();
   }
 
   Future<void> _confirmDeleteWatchlist(
@@ -392,6 +336,81 @@ class _EmptyWatchlistState extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _WatchlistNameDialog extends StatefulWidget {
+  const _WatchlistNameDialog({
+    required this.controller,
+    this.editing,
+  });
+
+  final WatchlistController controller;
+  final Watchlist? editing;
+
+  @override
+  State<_WatchlistNameDialog> createState() => _WatchlistNameDialogState();
+}
+
+class _WatchlistNameDialogState extends State<_WatchlistNameDialog> {
+  late final TextEditingController _textController;
+  String? _errorText;
+
+  @override
+  void initState() {
+    super.initState();
+    _textController = TextEditingController(text: widget.editing?.name ?? '');
+  }
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final editing = widget.editing;
+    final err = editing == null
+        ? widget.controller.createWatchlist(_textController.text)
+        : widget.controller.renameWatchlist(
+            editing.id,
+            _textController.text,
+          );
+    if (err != null) {
+      setState(() => _errorText = err);
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isNew = widget.editing == null;
+    return AlertDialog(
+      backgroundColor: AppColors.surface,
+      title: Text(isNew ? 'New Watchlist' : 'Rename Watchlist'),
+      content: TextField(
+        controller: _textController,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: InputDecoration(
+          labelText: 'Watchlist Name',
+          hintText: 'e.g. Tech Leaders',
+          errorText: _errorText,
+        ),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: Text(isNew ? 'Create' : 'Save'),
+        ),
+      ],
     );
   }
 }

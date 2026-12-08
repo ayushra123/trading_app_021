@@ -127,9 +127,10 @@ class _BuySellSheetState extends State<BuySellSheet> {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 14, 20, 20 + bottomInset),
-      child: ValueListenableBuilder<StockTick>(
-        valueListenable: marketFeed.notifierFor(widget.symbol),
-        builder: (context, tick, _) {
+      child: SingleChildScrollView(
+        child: ValueListenableBuilder<StockTick>(
+          valueListenable: marketFeed.notifierFor(widget.symbol),
+          builder: (context, tick, _) {
           return ListenableBuilder(
             listenable: portfolio,
             builder: (context, _) {
@@ -389,6 +390,7 @@ class _BuySellSheetState extends State<BuySellSheet> {
             },
           );
         },
+      ),
       ),
     );
   }

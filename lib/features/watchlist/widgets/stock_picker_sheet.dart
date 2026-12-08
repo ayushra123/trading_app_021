@@ -9,9 +9,11 @@ class StockPickerSheet extends StatelessWidget {
   const StockPickerSheet({
     super.key,
     required this.watchlistId,
+    this.scrollController,
   });
 
   final String watchlistId;
+  final ScrollController? scrollController;
 
   static Future<void> show(
     BuildContext context, {
@@ -31,6 +33,7 @@ class StockPickerSheet extends StatelessWidget {
         maxChildSize: 0.9,
         builder: (context, scrollController) => StockPickerSheet(
           watchlistId: watchlistId,
+          scrollController: scrollController,
         ),
       ),
     );
@@ -99,6 +102,7 @@ class StockPickerSheet extends StatelessWidget {
             const Divider(),
             Expanded(
               child: ListView.separated(
+                controller: scrollController,
                 itemCount: StocksCatalog.all.length,
                 separatorBuilder: (_, __) => const Divider(),
                 itemBuilder: (context, index) {
